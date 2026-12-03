@@ -19,7 +19,27 @@ import { messages as defaultMessages, newMessages } from './messages';
 import { asyncMap, complementError, convertFieldsError, deepMerge, format, warning } from './util';
 import validators from './validator/index';
 
-export type * from './interface';
+export type {
+  ExecuteRule,
+  ExecuteValidator,
+  InternalRuleItem,
+  InternalValidateMessages,
+  Rule,
+  RuleItem,
+  RuleType,
+  RuleValuePackage,
+  Rules,
+  SyncErrorType,
+  SyncValidateResult,
+  ValidateCallback,
+  ValidateError,
+  ValidateFieldsError,
+  ValidateMessages,
+  ValidateOption,
+  ValidateResult,
+  Value,
+  Values,
+} from './interface';
 
 /**
  *  Encapsulates a validation schema.
