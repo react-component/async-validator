@@ -69,7 +69,23 @@ const types = {
     return typeof value === 'string' && value.length <= 32 && !!value.match(pattern.tel);
   },
   url(value: Value) {
-    return typeof value === 'string' && value.length <= 2048 && !!value.match(getUrlRegex());
+    if (typeof value !== 'string' || value.length > 2048) {
+      return false;
+    }
+    const match = getUrlRegex().exec(value);
+    if (!match) {
+      return false;
+    }
+    // Check A-labels with the platform IDNA implementation, even for scheme-relative URLs.
+    const hostname = match[1];
+    if (/(^|\.)xn--/i.test(hostname)) {
+      try {
+        return !!new URL(`http://${hostname}`).hostname;
+      } catch {
+        return false;
+      }
+    }
+    return true;
   },
   hex(value: Value) {
     return typeof value === 'string' && !!value.match(pattern.hex);
