@@ -80,7 +80,9 @@ const types = {
     const hostname = match[1];
     if (/(^|\.)xn--/i.test(hostname)) {
       try {
-        return !!new URL(`http://${hostname}`).hostname;
+        // Some URL parsers skip IDNA checks for ASCII-only hosts. A Unicode
+        // label forces conversion of the entire host, including existing A-labels.
+        return new URL(`http://${hostname}.é`).hostname.endsWith('.xn--9ca');
       } catch {
         return false;
       }
