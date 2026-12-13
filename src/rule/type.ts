@@ -69,7 +69,25 @@ const types = {
     return typeof value === 'string' && value.length <= 32 && !!value.match(pattern.tel);
   },
   url(value: Value) {
-    return typeof value === 'string' && value.length <= 2048 && !!value.match(getUrlRegex());
+    if (typeof value !== 'string' || value.length > 2048) {
+      return false;
+    }
+    const match = getUrlRegex().exec(value);
+    if (!match) {
+      return false;
+    }
+    // Check A-labels with the platform IDNA implementation, even for scheme-relative URLs.
+    const hostname = match[1];
+    if (/(^|\.)xn--/i.test(hostname)) {
+      try {
+        // Some URL parsers skip IDNA checks for ASCII-only hosts. A Unicode
+        // prefix forces IDNA conversion without changing the final label.
+        return new URL(`http://é.${hostname}`).hostname.startsWith('xn--9ca.');
+      } catch {
+        return false;
+      }
+    }
+    return true;
   },
   hex(value: Value) {
     return typeof value === 'string' && !!value.match(pattern.hex);
