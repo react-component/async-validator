@@ -57,6 +57,7 @@ describe('url', () => {
     'http://[fe80::1%25eth%2D0]/',
     'http://example.xn--a/',
     'https://xn--a.example/',
+    'http://xn--bcher-kva.１２７/',
     '//example.xn--a/',
     'www.example.xn--a/',
     'http://[fe80::1%25]/',

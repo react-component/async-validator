@@ -81,8 +81,8 @@ const types = {
     if (/(^|\.)xn--/i.test(hostname)) {
       try {
         // Some URL parsers skip IDNA checks for ASCII-only hosts. A Unicode
-        // label forces conversion of the entire host, including existing A-labels.
-        return new URL(`http://${hostname}.é`).hostname.endsWith('.xn--9ca');
+        // prefix forces IDNA conversion without changing the final label.
+        return new URL(`http://é.${hostname}`).hostname.startsWith('xn--9ca.');
       } catch {
         return false;
       }
