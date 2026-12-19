@@ -1,6 +1,16 @@
 import Schema from '../src';
 
 describe('number', () => {
+  it('classifies large whole numbers as integers, not floats', async () => {
+    const integer = new Schema({ v: { type: 'integer' } });
+    const float = new Schema({ v: { type: 'float' } });
+
+    await expect(integer.validate({ v: 1e21 })).resolves.toEqual({ v: 1e21 });
+    await expect(float.validate({ v: 1e21 })).rejects.toMatchObject({
+      errors: [{ field: 'v' }],
+    });
+  });
+
   it('works', done => {
     new Schema({
       v: {
