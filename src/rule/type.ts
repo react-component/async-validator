@@ -24,7 +24,7 @@ const pattern = {
 
 const types = {
   integer(value: Value) {
-    return types.number(value) && parseInt(value, 10) === value;
+    return types.number(value) && value % 1 === 0;
   },
   float(value: Value) {
     return types.number(value) && !types.integer(value);
