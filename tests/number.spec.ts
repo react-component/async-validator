@@ -1,6 +1,13 @@
 import Schema from '../src';
 
 describe('number', () => {
+  it.each([BigInt(1), Symbol('value')])('rejects %s without numeric coercion', async value => {
+    const schema = new Schema({ v: { type: 'number' } });
+    await expect(schema.validate({ v: value })).rejects.toMatchObject({
+      errors: [{ message: 'v is not a number', field: 'v' }],
+    });
+  });
+
   it('works', done => {
     new Schema({
       v: {

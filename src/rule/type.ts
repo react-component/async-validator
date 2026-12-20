@@ -51,10 +51,7 @@ const types = {
     );
   },
   number(value: Value) {
-    if (isNaN(value)) {
-      return false;
-    }
-    return typeof value === 'number';
+    return typeof value === 'number' && !Number.isNaN(value);
   },
   object(value: Value) {
     return typeof value === 'object' && !types.array(value);
