@@ -16,6 +16,33 @@ describe('validator', () => {
     });
   });
 
+  it.each([
+    ['boolean', 'false'],
+    ['float', 1],
+    ['integer', 1.5],
+    ['method', 'run'],
+    ['regexp', '['],
+  ] as const)('only validates own optional %s fields', async (type, value) => {
+    const schema = new Schema({ v: { type } });
+    const source = Object.assign(Object.create(null), { v: value });
+    const inherited = Object.create(source);
+
+    await expect(schema.validate(inherited)).resolves.toBe(inherited);
+    await expect(schema.validate(source)).rejects.toMatchObject({
+      errors: [{ field: 'v', message: expect.stringContaining(type) }],
+    });
+  });
+
+  it('validates a field named hasOwnProperty and groups its errors', async () => {
+    const schema = new Schema({ hasOwnProperty: { type: 'boolean' } } as const);
+    const source = { hasOwnProperty: false };
+
+    await expect(schema.validate(source)).resolves.toBe(source);
+    await expect(schema.validate({ hasOwnProperty: 'false' })).rejects.toMatchObject({
+      fields: { hasOwnProperty: [{ message: 'hasOwnProperty is not a boolean' }] },
+    });
+  });
+
   it('works', done => {
     new Schema({
       v: [

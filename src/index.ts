@@ -153,7 +153,7 @@ class Schema {
       options.messages = this.messages();
     }
 
-    const series: Record<string, RuleValuePackage[]> = {};
+    const series: Record<string, RuleValuePackage[]> = Object.create(null);
     const keys = options.keys || Object.keys(this.rules);
     keys.forEach(z => {
       const arr = this.rules[z];

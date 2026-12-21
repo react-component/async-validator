@@ -42,7 +42,9 @@ export function convertFieldsError(errors: ValidateError[]): Record<string, Vali
   const fields = {};
   errors.forEach(error => {
     const field = error.field;
-    fields[field] = fields[field] || [];
+    if (!Object.prototype.hasOwnProperty.call(fields, field)) {
+      fields[field] = [];
+    }
     fields[field].push(error);
   });
   return fields;
