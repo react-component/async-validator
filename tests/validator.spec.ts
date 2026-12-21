@@ -1,6 +1,21 @@
 import Schema from '../src';
 
 describe('validator', () => {
+  it('validates required and optional fields on a null-prototype object', async () => {
+    const schema = new Schema({ name: { required: true }, age: { type: 'number' } });
+    const source = Object.assign(Object.create(null), { name: 'Ada', age: 42 });
+
+    await expect(schema.validate(source)).resolves.toEqual(source);
+  });
+
+  it('reports invalid values when the source shadows hasOwnProperty', async () => {
+    const schema = new Schema({ age: { type: 'number' } });
+
+    await expect(schema.validate({ hasOwnProperty: false, age: 'x' })).rejects.toMatchObject({
+      errors: [{ message: 'age is not a number' }],
+    });
+  });
+
   it('works', done => {
     new Schema({
       v: [
