@@ -211,7 +211,7 @@ class Schema {
           return {
             ...schema,
             fullField: `${rule.fullField}.${key}`,
-            fullFields: rule.fullFields ? [...rule.fullFields, key] : [key],
+            fullFields: [key],
           };
         }
 

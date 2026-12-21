@@ -249,4 +249,78 @@ describe('deep', () => {
       );
     });
   });
+
+  it('deep nested object preserves fieldValue', done => {
+    new Schema({
+      user: {
+        required: true,
+        type: 'object',
+        fields: {
+          address: {
+            required: true,
+            type: 'object',
+            fields: {
+              zip: [{ type: 'string' }],
+            },
+          },
+        },
+      },
+    }).validate(
+      {
+        user: {
+          address: {
+            zip: 123,
+          },
+        },
+      },
+      (errors, fields) => {
+        expect(errors).toEqual([
+          {
+            field: 'user.address.zip',
+            fieldValue: 123,
+            message: 'user.address.zip is not a string',
+          },
+        ]);
+        expect(fields).toEqual({
+          'user.address.zip': [
+            {
+              field: 'user.address.zip',
+              fieldValue: 123,
+              message: 'user.address.zip is not a string',
+            },
+          ],
+        });
+        done();
+      },
+    );
+  });
+
+  it('deep nested array of objects preserves fieldValue', done => {
+    new Schema({
+      items: {
+        required: true,
+        type: 'array',
+        defaultField: {
+          type: 'object',
+          fields: {
+            name: [{ type: 'string' }],
+          },
+        },
+      },
+    }).validate(
+      {
+        items: [{ name: 42 }],
+      },
+      errors => {
+        expect(errors).toEqual([
+          {
+            field: 'items.0.name',
+            fieldValue: 42,
+            message: 'items.0.name is not a string',
+          },
+        ]);
+        done();
+      },
+    );
+  });
 });
