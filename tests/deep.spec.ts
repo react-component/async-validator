@@ -249,4 +249,48 @@ describe('deep', () => {
       );
     });
   });
+
+  it('reads the failing value from the immediate parent even with repeated keys', async () => {
+    const schema = new Schema({
+      user: {
+        type: 'object',
+        fields: {
+          address: {
+            type: 'object',
+            fields: { zip: { type: 'string' } },
+          },
+        },
+      },
+    });
+
+    const user = { address: { zip: 123, address: { zip: 999 } } };
+    await expect(schema.validate({ user })).rejects.toMatchObject({
+      errors: [{ field: 'user.address.zip', fieldValue: 123 }],
+    });
+  });
+
+  it('preserves the path passed to custom validators inside array items', async () => {
+    let path: string[];
+    const schema = new Schema({
+      items: {
+        type: 'array',
+        defaultField: {
+          type: 'object',
+          fields: {
+            name: {
+              validator(rule, value, callback) {
+                path = rule.fullFields;
+                callback('invalid name');
+              },
+            },
+          },
+        },
+      },
+    });
+
+    await expect(schema.validate({ items: [{ name: 42 }] })).rejects.toMatchObject({
+      errors: [{ field: 'items.0.name', fieldValue: 42, message: 'invalid name' }],
+    });
+    expect(path).toEqual(['0', 'name']);
+  });
 });
