@@ -241,22 +241,12 @@ function isErrorObj(obj: ValidateError | string | (() => string)): obj is Valida
   return !!(obj && (obj as ValidateError).message !== undefined);
 }
 
-function getValue(value: Values, path: string[]) {
-  let v = value;
-  for (let i = 0; i < path.length; i++) {
-    if (v == undefined) {
-      return v;
-    }
-    v = v[path[i]];
-  }
-  return v;
-}
-
 export function complementError(rule: InternalRuleItem, source: Values) {
   return (oe: ValidateError | (() => string) | string): ValidateError => {
     let fieldValue;
     if (rule.fullFields) {
-      fieldValue = getValue(source, rule.fullFields);
+      // Nested schemas validate the immediate parent of the field.
+      fieldValue = source[rule.field];
     } else {
       fieldValue = source[(oe as any).field || rule.fullField];
     }
