@@ -1,6 +1,61 @@
 import Schema from '../src';
+import { convertFieldsError } from '../src/util';
 
 describe('validator', () => {
+  it('groups both errors for __proto__ in order as an enumerable own property', () => {
+    const errors = [
+      { field: '__proto__', message: 'first' },
+      { field: '__proto__', message: 'second' },
+    ];
+    const fields = convertFieldsError(errors);
+
+    expect(Object.keys(fields)).toEqual(['__proto__']);
+    expect(fields['__proto__']).toEqual(errors);
+    expect(Object.getPrototypeOf(fields)).toBe(Object.prototype);
+  });
+
+  it('validates required and optional fields on a null-prototype object', async () => {
+    const schema = new Schema({ name: { required: true }, age: { type: 'number' } });
+    const source = Object.assign(Object.create(null), { name: 'Ada', age: 42 });
+
+    await expect(schema.validate(source)).resolves.toEqual(source);
+  });
+
+  it('reports invalid values when the source shadows hasOwnProperty', async () => {
+    const schema = new Schema({ age: { type: 'number' } });
+
+    await expect(schema.validate({ hasOwnProperty: false, age: 'x' })).rejects.toMatchObject({
+      errors: [{ message: 'age is not a number' }],
+    });
+  });
+
+  it.each([
+    ['boolean', 'false'],
+    ['float', 1],
+    ['integer', 1.5],
+    ['method', 'run'],
+    ['regexp', '['],
+  ] as const)('only validates own optional %s fields', async (type, value) => {
+    const schema = new Schema({ v: { type } });
+    const source = Object.assign(Object.create(null), { v: value });
+    const inherited = Object.create(source);
+
+    await expect(schema.validate(inherited)).resolves.toBe(inherited);
+    await expect(schema.validate(source)).rejects.toMatchObject({
+      errors: [{ field: 'v', message: expect.stringContaining(type) }],
+    });
+  });
+
+  it('validates a field named hasOwnProperty and groups its errors', async () => {
+    const schema = new Schema({ hasOwnProperty: { type: 'boolean' } } as const);
+    const source = { hasOwnProperty: false };
+
+    await expect(schema.validate(source)).resolves.toBe(source);
+    await expect(schema.validate({ hasOwnProperty: 'false' })).rejects.toMatchObject({
+      fields: { hasOwnProperty: [{ message: 'hasOwnProperty is not a boolean' }] },
+    });
+  });
+
   it('works', done => {
     new Schema({
       v: [
