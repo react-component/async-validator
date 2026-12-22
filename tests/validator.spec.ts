@@ -1,6 +1,19 @@
 import Schema from '../src';
+import { convertFieldsError } from '../src/util';
 
 describe('validator', () => {
+  it('groups both errors for __proto__ in order as an enumerable own property', () => {
+    const errors = [
+      { field: '__proto__', message: 'first' },
+      { field: '__proto__', message: 'second' },
+    ];
+    const fields = convertFieldsError(errors);
+
+    expect(Object.keys(fields)).toEqual(['__proto__']);
+    expect(fields['__proto__']).toEqual(errors);
+    expect(Object.getPrototypeOf(fields)).toBe(Object.prototype);
+  });
+
   it('validates required and optional fields on a null-prototype object', async () => {
     const schema = new Schema({ name: { required: true }, age: { type: 'number' } });
     const source = Object.assign(Object.create(null), { name: 'Ada', age: 42 });
